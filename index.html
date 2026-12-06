@@ -1,215 +1,203 @@
-<!doctype html>
-<html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SIDNEY</title>
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>SIDNEYGRAM</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f0f1f7;color:#202238;font:15px Arial}
+:root{--bg:#0e1621;--s1:#17212b;--s2:#1f2c3a;--bd:#101921;--tx:#f5f5f5;--mt:#7f91a4;--ac:#5288c1;--bt:#2b5278;--gd:#f5b041}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,Roboto,sans-serif}
+body{background:var(--bg);color:var(--tx);height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 .hidden{display:none!important}
-header{background:#2698df;color:white;padding:16px;font-size:22px;font-weight:bold}
-main{padding:14px;padding-bottom:90px}
-.card{background:white;border-radius:16px;padding:16px;margin-bottom:12px}
-input,button,textarea{font:inherit;padding:12px;border:1px solid #ddd;border-radius:10px}
-input,textarea{width:100%;margin:6px 0}
-button{background:#2698df;color:white;border:0;margin:4px}
-nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;padding:8px;box-shadow:0 0 12px #bbb}
-nav button{flex:1;background:white;color:#333}
-nav button.active{background:#2698df;color:white}
-.user,.msg,.gift{padding:12px;margin:8px 0;background:#f0f3f8;border-radius:12px}
-.msg.mine{background:#d9f5df;text-align:right}
-.avatar{width:75px;height:75px;border-radius:50%;object-fit:cover}
-</style>
-</head>
-<body>
-<header>✈ SIDNEY</header>
+.inp{width:100%;background:var(--s1);border:1.5px solid #243447;color:var(--tx);padding:13px 15px;border-radius:12px;font-size:16px;margin-bottom:10px;outline:none}
+.btn{width:100%;background:var(--ac);color:#fff;border:none;padding:14px;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;margin-bottom:8px}
+.btn.sec{background:var(--s2);color:var(--ac)}
+header{background:var(--s1);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--bd);min-height:54px}
+header h1{font-size:19px;font-weight:700}
+.ibtn{background:none;border:none;color:var(--ac);font-size:21px;cursor:pointer;padding:2px 6px}
+main{flex:1;overflow-y:auto;padding-bottom:70px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #131d27;cursor:pointer}
+.ava{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#6c5ce7,#a29bfe);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex-shrink:0;overflow:hidden}
+.ava.sv{background:linear-gradient(135deg,#2b88d8,#1b6ec2)}
+.stories{display:flex;gap:12px;padding:10px 16px;overflow-x:auto;background:var(--s1);border-bottom:1px solid var(--bd)}
+.spill{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:58px;cursor:pointer}
+.sring{width:52px;height:52px;border-radius:50%;padding:2px;background:linear-gradient(45deg,#f09433,#dc2743,#bc1888)}
+.sring.add{background:var(--s2);border:1.5px dashed var(--ac);display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--ac)}
+.sring img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.modal{position:fixed;inset:0;background:var(--bg);z-index:60;display:flex;flex-direction:column}
+#chatMsgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#0b121b}
+.msg{max-width:80%;padding:9px 13px;border-radius:16px 16px 16px 4px;background:var(--s1);font-size:15px;align-self:flex-start;word-break:break-word}
+.msg.mine{background:var(--bt);border-radius:16px 16px 4px 16px;align-self:flex-end}
+.gcard{width:230px;background:linear-gradient(180deg,#8b1515,#4a0909);border-radius:18px;padding:16px;text-align:center;align-self:center;margin:6px 0;border:1px solid rgba(255,255,255,.15)}
+.gcard .em{font-size:56px;margin-bottom:6px}
+.gcard button{background:rgba(255,255,255,.2);border:none;color:#fff;padding:7px 16px;border-radius:18px;margin-top:8px;font-weight:600}
+.pill{align-self:center;background:rgba(255,255,255,.08);color:#d0d7de;font-size:12px;padding:4px 12px;border-radius:12px}
+.cbar{background:var(--s1);padding:8px 10px;display:flex;align-items:center;gap:8px;border-top:1px solid var(--bd)}
+.cbar input{flex:1;background:transparent;border:none;color:var(--tx);font-size:16px;padding:8px;outline:none}
+.sbtn{background:var(--ac);color:#fff;border:none;width:38px;height:38px;border-radius:50%;font-size:17px}
+.card{background:var(--s1);margin:12px;border-radius:14px;overflow:hidden}
+.crow{padding:12px 16px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:12px;cursor:pointer}
+.crow:last-child{border:none}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 12px 20px}
+.tile{background:var(--s1);border-radius:14px;padding:12px 6px;text-align:center;position:relative;overflow:hidden;border:1px solid #22303f;cursor:pointer}
+.rib{position:absolute;top:7px;right:-22px;background:#2b88d8;color:#fff;font-size:9px;font-weight:700;padding:2px 24px;transform:rotate(45deg)}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--s1);border-top:1px solid var(--bd);display:flex;height:60px;z-index:30}
+nav button{flex:1;background:none;border:none;color:var(--mt);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px}
+nav button.active{color:var(--ac)}
+.sw{appearance:none;width:44px;height:24px;background:#34465a;border-radius:12px;position:relative}
+.sw:checked{background:var(--ac)}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;background:#fff;border-radius:50%;transition:.2s}
+.sw:checked::after{left:22px}
+</style></head><body>
 
-<main>
-<section id="auth" class="card">
-<h2>Добро пожаловать в SIDNEY</h2>
-<input id="username" placeholder="Никнейм">
-<input id="password" type="password" placeholder="Пароль">
-<button onclick="register()">Регистрация</button>
-<button onclick="login()">Войти</button>
-<p id="authmsg"></p>
-</section>
-
-<section id="app" class="hidden">
-<div id="chatsPage">
-<div class="card">
-<h3>Найти человека</h3>
-<input id="query" placeholder="Поиск по никнейму">
-<button onclick="findUsers()">Найти</button>
-<div id="results"></div>
-</div>
-<div class="card">
-<h3>Мои чаты</h3>
-<div id="chatlist"></div>
-</div>
-<div id="chat" class="card hidden">
-<h3 id="chatTitle"></h3>
-<div id="chatmsgs"></div>
-<input id="message" placeholder="Сообщение">
-<button onclick="sendMsg()">Отправить</button>
-<button onclick="closeChat()">Назад</button>
-</div>
+<div id="authBox" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px">
+  <div style="width:76px;height:76px;border-radius:50%;background:#229ed9;display:flex;align-items:center;justify-content:center;font-size:36px;margin-bottom:16px">✈️</div>
+  <h2 style="margin-bottom:18px">SIDNEYGRAM</h2>
+  <div style="width:100%;max-width:330px">
+    <input id="uIn" class="inp" placeholder="Никнейм">
+    <input id="pIn" class="inp" type="password" placeholder="Пароль (от 8 символов)">
+    <button class="btn" onclick="doAuth('/api/login')">Войти</button>
+    <button class="btn sec" onclick="doAuth('/api/register')">Регистрация</button>
+  </div>
 </div>
 
-<div id="settingsPage" class="card hidden">
-<h2>Настройки</h2>
+<div id="appBox" class="hidden" style="display:flex;flex-direction:column;height:100dvh">
+  <header><h1 id="tTitle">SIDNEY</h1><button class="ibtn" onclick="openRecModal()">🎁</button></header>
+  <main>
+    <div id="tChats">
+      <div class="stories" id="stBar"></div>
+      <input id="stFile" type="file" accept="image/*" class="hidden" onchange="upStory(this)">
+      <div id="cList"></div>
+    </div>
+    <div id="tContacts" class="hidden">
+      <div style="padding:10px 16px;background:var(--s1)"><input id="qIn" class="inp" style="margin:0" placeholder="🔍 Поиск людей..." oninput="loadUsers()"></div>
+      <div id="uList"></div>
+    </div>
+    <div id="tSettings" class="hidden">
+      <div class="card">
+        <div class="crow" onclick="openRecModal()"><div style="font-size:22px">⭐</div><div><div>Звёзды SIDNEY</div><div id="sBal" style="font-size:12px;color:var(--mt)">Баланс: 0</div></div></div>
+        <div class="crow" onclick="openRecModal()"><div style="font-size:22px">🎁</div><div>Отправить подарок</div></div>
+        <div id="fRow" class="crow hidden" onclick="giveStars()"><div style="font-size:22px">👑</div><div>Выдать звёзды (ENOT)</div></div>
+      </div>
+      <div class="card">
+        <div class="crow" onclick="logout()" style="color:#e74c3c"><div style="font-size:22px">🚪</div><div>Выйти из аккаунта</div></div>
+      </div>
+    </div>
+    <div id="tProfile" class="hidden">
+      <div style="background:var(--s1);padding:20px;text-align:center;border-bottom:1px solid var(--bd)">
+        <div id="pAva" onclick="$('avFile').click()" style="width:82px;height:82px;border-radius:50%;margin:0 auto 10px;background:#2b88d8;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700;overflow:hidden;cursor:pointer">?</div>
+        <input id="avFile" type="file" accept="image/*" class="hidden" onchange="upAva(this)">
+        <div id="pName" style="font-size:20px;font-weight:700">@user</div>
+        <div style="color:var(--ac);font-size:13px">в сети</div>
+      </div>
+      <div class="card">
+        <div class="crow" style="display:block"><div id="pPhone" style="color:var(--ac)">+888 0000 0000</div><div style="font-size:12px;color:var(--mt)">коллекционный номер</div></div>
+        <div class="crow" style="display:block"><div id="pUser">@user</div><div style="font-size:12px;color:var(--mt)">имя пользователя</div></div>
+        <div class="crow" style="display:block" onclick="editBio()"><div id="pBio">Добавить о себе</div><div style="font-size:12px;color:var(--mt)">о себе (нажмите для изменения)</div></div>
+      </div>
+      <div style="padding:4px 16px 10px;font-weight:700;color:var(--ac)">Подарки 🎁</div>
+      <div id="gGrid" class="grid3"></div>
+    </div>
+  </main>
+  <nav>
+    <button id="nChats" class="active" onclick="tab('Chats')"><span style="font-size:19px">💬</span>Чаты</button>
+    <button id="nContacts" onclick="tab('Contacts')"><span style="font-size:19px">👤</span>Контакты</button>
+    <button id="nSettings" onclick="tab('Settings')"><span style="font-size:19px">⚙️</span>Настройки</button>
+    <button id="nProfile" onclick="tab('Profile')"><span style="font-size:19px">🟣</span>Профиль</button>
+  </nav>
 </div>
 
-<div id="profilePage" class="card hidden">
-<h2>Мой профиль</h2>
-<img id="myavatar" class="avatar" alt="Аватар">
-<h3 id="myname"></h3>
-<p id="status"></p>
-<h2 id="balance">⭐ 0</h2>
-<textarea id="bio" placeholder="О себе"></textarea>
-<input id="avatarfile" type="file" accept="image/*">
-<button onclick="saveProfile()">Сохранить профиль</button>
-<h3>Мои подарки</h3>
-<div id="giftlist"></div>
-<h3>Подарить</h3>
-<input id="giftTarget" placeholder="Ник получателя">
-<div id="giftbuttons"></div>
+<div id="chatMod" class="modal hidden">
+  <header>
+    <div style="display:flex;align-items:center;gap:10px"><button class="ibtn" onclick="closeChat()">←</button><div><div id="cTitle" style="font-weight:700">Чат</div><div style="font-size:12px;color:var(--ac)">в сети</div></div></div>
+    <button class="ibtn" onclick="openShop(friend)">🎁</button>
+  </header>
+  <div id="chatMsgs"></div>
+  <div class="cbar">
+    <button class="ibtn" onclick="openShop(friend)">🎁</button>
+    <input id="mIn" placeholder="Сообщение" onkeydown="if(event.key==='Enter')sendMsg()">
+    <button class="sbtn" onclick="sendMsg()">➤</button>
+  </div>
 </div>
-</section>
-</main>
 
-<nav id="nav" class="hidden">
-<button id="navChats" class="active" onclick="showPage('chatsPage',this)">💬 Чаты</button>
-<button id="navSettings" onclick="showPage('settingsPage',this)">⚙ Настройки</button>
-<button id="navProfile" onclick="showPage('profilePage',this)">👤 Профиль</button>
-</nav>
+<div id="recMod" class="modal hidden">
+  <header><div style="display:flex;align-items:center;gap:10px"><button class="ibtn" onclick="closeMods()">✕</button><h1>Отправить подарок</h1></div></header>
+  <div style="padding:12px;overflow-y:auto">
+    <div id="selfRec"></div>
+    <div style="font-size:13px;color:var(--mt);margin:12px 4px 6px">Частые контакты</div>
+    <div id="allRec"></div>
+  </div>
+</div>
 
+<div id="shopMod" class="modal hidden">
+  <header><div style="display:flex;align-items:center;gap:10px"><button class="ibtn" onclick="closeMods()">←</button><h1>Купить подарок</h1></div></header>
+  <div style="text-align:center;padding:16px">
+    <div style="font-size:19px;font-weight:700">Купить подарок</div>
+    <div style="color:var(--mt);font-size:13px;margin:4px 0 10px">Подарок можно добавить в профиль или отправить другу</div>
+    <div style="display:inline-block;background:var(--s1);padding:6px 14px;border-radius:20px;color:var(--gd);font-weight:700">★ <span id="shBal">0</span></div>
+  </div>
+  <div id="shGrid" class="grid3" style="overflow-y:auto"></div>
+</div>
+
+<div id="buyMod" class="modal hidden">
+  <header><div style="display:flex;align-items:center;gap:10px"><button class="ibtn" onclick="$('buyMod').classList.add('hidden')">←</button><h1 id="bTitle">Подарок</h1></div></header>
+  <div style="padding:16px">
+    <div class="gcard" style="width:100%;max-width:320px;margin:0 auto 16px"><div class="em" id="bEm">❤️</div><div style="font-weight:700">Сохранённый подарок</div><div style="font-size:13px;opacity:.8">Подарок можно добавить в профиль.</div></div>
+    <input id="gNote" class="inp" placeholder="Ваше сообщение">
+    <div style="display:flex;align-items:center;justify-content:space-between;background:var(--s1);padding:14px;border-radius:12px;margin-bottom:14px">
+      <div><div style="font-weight:600">Скрыть моё имя</div><div style="font-size:12px;color:var(--mt)">Отправитель отобразится как Anonka</div></div>
+      <input type="checkbox" id="gAnon" class="sw">
+    </div>
+    <button class="btn" id="bBtn" onclick="buyNow()">Купить подарок</button>
+  </div>
+</div>
 <script>
-let me=null,pw='',friend='',avatar='';
 const $=id=>document.getElementById(id);
-function credentials(){return {username:me.username,password:pw}}
-async function api(url,options={}){
- const r=await fetch(url,{headers:{'Content-Type':'application/json'},...options});
- const d=await r.json();
- if(!r.ok)throw Error(d.detail||'Ошибка');
- return d;
-}
-async function register(){
- try{
- pw=$('password').value;
- const d=await api('/api/register',{method:'POST',body:JSON.stringify({username:$('username').value,password:pw})});
- me=d;enter();
- }catch(e){$('authmsg').textContent=e.message}
-}
-async function login(){
- try{
- pw=$('password').value;
- me=await api('/api/login',{method:'POST',body:JSON.stringify({username:$('username').value,password:pw})});
- enter();
- }catch(e){$('authmsg').textContent=e.message}
-}
-function enter(){
- $('auth').classList.add('hidden');
- $('app').classList.remove('hidden');
- $('nav').classList.remove('hidden');
- drawMe();loadGifts();loadChatList();
- $('giftbuttons').innerHTML='';
- [['💗','Сердечко',15],['🧸🎅','Мишка с новогодней шапочкой',50],['🚀','Ракета',50],['🐉','Дракон',150]].forEach(([emoji,name,price])=>{
-  const b=document.createElement('button');
-  b.textContent=emoji+' '+name+' · '+price+'⭐';
-  b.onclick=()=>sendGift(name);
-  $('giftbuttons').append(b);
- });
-}
-function drawMe(){
- $('myname').textContent='@'+me.username+(me.verified?' ☑':'');
- $('status').textContent=me.founder?'ОСНОВАТЕЛЬ SIDNEY':'Пользователь';
- $('balance').textContent='⭐ '+me.stars;
- $('bio').value=me.bio||'';
- $('myavatar').src=me.avatar||'';
-}
-function showPage(id,btn){
- ['chatsPage','settingsPage','profilePage'].forEach(x=>$(x).classList.toggle('hidden',x!==id));
- document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
- btn.classList.add('active');
-}
-async function findUsers(){
- if($('query').value.length<2)return;
- try{
- const a=await api('/api/search?q='+encodeURIComponent($('query').value));
- $('results').innerHTML='';
- a.forEach(u=>{
-  const d=document.createElement('div');d.className='user';
-  d.textContent='@'+u.username+' · ⭐ '+u.stars+' ';
-  const b=document.createElement('button');b.textContent='Написать';
-  b.onclick=()=>openChat(u.username);
-  d.append(b);$('results').append(d);
- });
- }catch(e){alert(e.message)}
-}
-async function openChat(n){
- friend=n;$('chat').classList.remove('hidden');
- $('chatTitle').textContent='Чат с @'+n;
- await refreshChat();
-}
-function closeChat(){$('chat').classList.add('hidden');loadChatList()}
-async function refreshChat(){
- try{
- const a=await api('/api/messages/'+encodeURIComponent(me.username)+'/'+encodeURIComponent(friend));
- $('chatmsgs').innerHTML='';
- a.forEach(x=>{
-  const d=document.createElement('div');
-  d.className='msg '+(x.sender===me.username?'mine':'');
-  d.textContent=x.sender+': '+x.body;
-  $('chatmsgs').append(d);
- });
- }catch(e){$('chatmsgs').textContent=e.message}
-}
-async function sendMsg(){
- try{
- await api('/api/message',{method:'POST',body:JSON.stringify({...credentials(),recipient:friend,body:$('message').value})});
- $('message').value='';await refreshChat();await loadChatList();
- }catch(e){alert(e.message)}
-}
-async function loadChatList(){
- try{
- const a=await api('/api/chats/'+me.username);
- $('chatlist').innerHTML='';
- a.forEach(n=>{
-  const b=document.createElement('button');b.textContent='@'+n;
-  b.onclick=()=>openChat(n);$('chatlist').append(b);
- });
- }catch(e){}
-}
-$('avatarfile').onchange=()=>{
- const f=$('avatarfile').files[0];if(!f)return;
- const r=new FileReader();r.onload=()=>avatar=r.result;r.readAsDataURL(f);
-};
-async function saveProfile(){
- try{
- me=await api('/api/profile',{method:'POST',body:JSON.stringify({...credentials(),bio:$('bio').value,avatar})});
- drawMe();alert('Профиль сохранён');
- }catch(e){alert(e.message)}
-}
-async function loadGifts(){
- try{
- const a=await api('/api/gifts/'+me.username);
- $('giftlist').innerHTML='';
- a.forEach(g=>{
-  const d=document.createElement('div');d.className='gift';
-  d.textContent=g.from+' подарил: '+g.gift;
-  $('giftlist').append(d);
- });
- }catch(e){}
-}
-async function sendGift(name){
- const to=$('giftTarget').value.trim()||me.username;
- try{
- await api('/api/gift',{method:'POST',body:JSON.stringify({...credentials(),recipient:to,gift:name})});
- drawMe();await loadGifts();alert('Подарок отправлен!');
- }catch(e){alert(e.message)}
-}
-</script>
-</body>
-</html>
+let me=null,pass='',friend='',tmr=null,users=[],rec='',selG=null,lastCnt=0;
+const CAT=[['Сердечко','❤️',15],['Мишка','🧸',15],['Подарок','🎁',25],['Роза','🌹',25],['Торт','🎂',50],['Букет','💐',50],['Ракета','🚀',50],['Мишка с шапкой','🎅',50],['Шампанское','🍾',100],['Кубок','🏆',100],['Кристалл','💎',100],['Дракон','🐉',150]];
+const EM=Object.fromEntries(CAT.map(x=>[x[0],x[1]]));
 
+async function api(u,o={}){o.headers={'Content-Type':'application/json'};const r=await fetch(u,o);const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail||'Ошибка');return d;}
+async function doAuth(u){try{me=await api(u,{method:'POST',body:JSON.stringify({username:$('uIn').value.trim().replace(/^@/,''),password:$('pIn').value})});pass=$('pIn').value;localStorage.setItem('su',me.username);localStorage.setItem('sp',pass);initApp();}catch(e){alert(e.message)}}
+function logout(){localStorage.clear();location.reload()}
+async function initApp(){$('authBox').classList.add('hidden');$('appBox').classList.remove('hidden');updUI();loadChats();loadStories();loadUsers();}
+function updUI(){
+  $('sBal').textContent='Баланс: ★ '+me.stars;$('shBal').textContent=me.stars;
+  if(me.founder)$('fRow').classList.remove('hidden');
+  $('pName').textContent=me.username+(me.verified?' ✔':'');
+  $('pPhone').textContent=me.phone;$('pUser').textContent='@'+me.username;$('pBio').textContent=me.bio||'Добавить о себе';
+  $('pAva').innerHTML=me.avatar?`<img src="${me.avatar}" style="width:100%;height:100%;object-fit:cover">`:me.username[0].toUpperCase();
+}
+function tab(t){
+  ['Chats','Contacts','Settings','Profile'].forEach(x=>{$('t'+x).classList.toggle('hidden',x!==t);$('n'+x).classList.toggle('active',x===t)});
+  $('tTitle').textContent={Chats:'SIDNEY',Contacts:'Контакты',Settings:'Настройки',Profile:'Профиль'}[t];
+  if(t==='Chats'){loadChats();loadStories()}if(t==='Contacts')loadUsers();if(t==='Profile')loadGifts();
+}
+async function loadStories(){
+  try{const l=await api('/api/stories');$('stBar').innerHTML=`<div class="spill" onclick="$('stFile').click()"><div class="sring add">+</div><div style="font-size:11px;color:var(--mt)">История</div></div>`;
+  l.forEach(s=>{const d=document.createElement('div');d.className='spill';d.innerHTML=`<div class="sring"><img src="${s.image}"></div><div style="font-size:11px;color:var(--mt)">${s.username}</div>`;d.onclick=()=>alert(`@${s.username}: ${s.caption||''}`);$('stBar').appendChild(d)});}catch(e){}
+}
+function upStory(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{const c=prompt('Подпись:')||'';try{await api('/api/story',{method:'POST',body:JSON.stringify({username:me.username,password:pass,image:r.result,caption:c})});loadStories()}catch(e){alert(e.message)}};r.readAsDataURL(f)}
+async function loadChats(){
+  try{const l=await api('/api/chats/'+encodeURIComponent(me.username));$('cList').innerHTML='';
+  l.forEach(p=>{const s=p===me.username,d=document.createElement('div');d.className='row';d.innerHTML=`<div class="ava ${s?'sv':''}">${s?'🔖':p[0].toUpperCase()}</div><div><div style="font-weight:600">${s?'Заметки':p}</div><div style="font-size:13px;color:var(--mt)">${s?'Сохранённые подарки и заметки':'Открыть чат'}</div></div>`;d.onclick=()=>openChat(p);$('cList').appendChild(d)});}catch(e){}
+}
+async function loadUsers(){
+  try{users=await api('/api/search?q='+encodeURIComponent($('qIn').value.trim()));$('uList').innerHTML='';
+  users.forEach(u=>{const d=document.createElement('div');d.className='row';d.innerHTML=`<div class="ava">${u.username[0].toUpperCase()}</div><div><div style="font-weight:600">${u.username}${u.verified?' ✔':''}</div><div style="font-size:13px;color:var(--mt)">@${u.username} • ★ ${u.stars}</div></div>`;d.onclick=()=>openChat(u.username);$('uList').appendChild(d)});}catch(e){}
+}
+function openChat(p){friend=p;lastCnt=0;$('cTitle').textContent=p===me.username?'Заметки':p;$('chatMod').classList.remove('hidden');refChat(true);if(tmr)clearInterval(tmr);tmr=setInterval(()=>refChat(false),2500)}
+function closeChat(){$('chatMod').classList.add('hidden');if(tmr)clearInterval(tmr);loadChats()}
+async function refChat(sc){
+  try{const ms=await api('/api/messages/'+encodeURIComponent(me.username)+'/'+encodeURIComponent(friend));if(!sc&&ms.length===lastCnt)return;lastCnt=ms.length;const b=$('chatMsgs');b.innerHTML='';
+  ms.forEach(m=>{
+    if(m.body.startsWith('__GIFT__|')){const[,gn,cs,fw,nt,sr]=m.body.split('|');b.innerHTML+=`<div class="pill">Вы купили подарок стоимостью ${cs} звёзд</div><div class="gcard"><div class="em">${EM[gn]||'🎁'}</div><div style="font-weight:700">Сохранённый подарок #${sr}</div><div style="font-size:13px;opacity:.85;margin-top:4px">${nt||'От: '+fw}</div><button onclick="closeChat();tab('Profile')">Посмотреть</button></div>`;}
+    else{const d=document.createElement('div');d.className='msg'+(m.sender===me.username?' mine':'');d.textContent=m.body;b.appendChild(d);}
+  });b.scrollTop=b.scrollHeight;}catch(e){}
+}
+async function sendMsg(){const i=$('mIn'),t=i.value.trim();if(!t)return;i.value='';try{await api('/api/message',{method:'POST',body:JSON.stringify({username:me.username,password:pass,recipient:friend,body:t})});refChat(true)}catch(e){alert(e.message)}}
+async function openRecModal(){await loadUsers();$('recMod').classList.remove('hidden');$('selfRec').innerHTML=`<div class="row" style="background:var(--s1);border-radius:12px" onclick="openShop('${me.username}')"><div class="ava sv">Я</div><div><div style="font-weight:600">${me.username}</div><div style="font-size:13px;color:var(--mt)">купить подарок себе</div></div></div>`;$('allRec').innerHTML='';users.filter(u=>u.username!==me.username).forEach(u=>{const d=document.createElement('div');d.className='row';d.innerHTML=`<div class="ava">${u.username[0].toUpperCase()}</div><div><div style="font-weight:600">${u.username}</div><div style="font-size:13px;color:var(--mt)">был(а) недавно</div></div>`;d.onclick=()=>openShop(u.username);$('allRec').appendChild(d)})}
+function openShop(r){rec=r;closeMods();$('shBal').textContent=me.stars;$('shGrid').innerHTML='';CAT.forEach(x=>{const c=document.createElement('div');c.className='tile';c.innerHTML=`<div style="font-size:42px;margin-bottom:6px">${x[1]}</div><div style="background:rgba(245,176,65,.15);color:var(--gd);border-radius:10px;padding:2px 8px;font-size:12px;font-weight:700;display:inline-block">★ ${x[2]}</div>`;c.onclick=()=>{selG=x;$('bTitle').textContent=rec===me.username?'Подарок себе':'Подарок для '+rec;$('bEm').textContent=x[1];$('bBtn').textContent=`Купить подарок за ★ ${x[2]}`;$('gNote').value='';$('gAnon').checked=false;$('buyMod').classList.remove('hidden')};$('shGrid').appendChild(c)});$('shopMod').classList.remove('hidden')}
+async function buyNow(){try{const r=await api('/api/gift',{method:'POST',body:JSON.stringify({username:me.username,password:pass,recipient:rec,gift:selG[0],message:$('gNote').value,anonymous:$('gAnon').checked})});if(r.user)me=r.user;updUI();closeMods();openChat(rec)}catch(e){alert(e.message)}}
+function closeMods(){['recMod','shopMod','buyMod'].forEach(x=>$(x).classList.add('hidden'))}
+async function loadGifts(){try{const l=await api('/api/gifts/'+encodeURIComponent(me.username));const g=$('gGrid');g.innerHTML='';l.forEach(x=>{const d=document.createElement('div');d.className='tile';d.innerHTML=`<div class="rib">#${x.serial}</div><div style="font-size:40px;margin-bottom:4px">${EM[x.gift]||'🎁'}</div><div style="font-size:12px;font-weight:600">${x.gift}</div><div style="font-size:10px;color:var(--mt)">от ${x.sender}</div>`;d.onclick=()=>alert(`${x.gift} #${x.serial}\nОт: ${x.sender}\nСообщение: ${x.message||'—'}`);g.appendChild(d)})}catch(e){}}
+async function editBio(){const b=prompt('О себе:',me.bio||'');if(b===null)return;try{me=await api('/api/profile',{method:'POST',body:JSON.stringify({username:me.username,password:pass,bio:b,avatar:me.avatar||''})});updUI()}catch(e){alert(e.message)}}
+function upAva(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{me=await api('/api/profile',{method:'POST',body:JSON.stringify({username:me.username,password:pass,bio:me.bio||'',avatar:r.result})});updUI()}catch(e){alert(e.message)}};r.readAsDataURL(f)}
+async function giveStars(){const r=prompt('Ник получателя:');if(!r)return;const a=parseInt(prompt('Сколько звёзд:','1000'),10);if(!a)return;try{await api('/api/transfer',{method:'POST',body:JSON.stringify({username:me.username,password:pass,recipient:r,amount:a})});alert('Готово!')}catch(e){alert(e.message)}}
+window.onload=async()=>{const u=localStorage.getItem('su'),p=localStorage.getItem('sp');if(u&&p)try{me=await api('/api/login',{method:'POST',body:JSON.stringify({username:u,password:p})});pass=p;initApp()}catch(e){}};
+</script></body></html>
