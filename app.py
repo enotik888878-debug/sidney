@@ -80,8 +80,15 @@ def message(x:Message):
     if not x.body.strip() or len(x.body)>4000: raise HTTPException(400,"Пустое или слишком длинное сообщение")
     with db() as c:
         if not c.execute("SELECT 1 FROM users WHERE username=?",(x.recipient,)).fetchone(): raise HTTPException(404,"Пользователь не найден")
-        c.execute("INSERT INTO messages(sender,recipient,body) VALUES(?,?,?)",(x.username,x.recipient,x.body.strip()))
+        c.execute("INSERT INTO messages(sender,recipient,room,body) VALUES(?,?,?,?)",(x.username,x.recipient,":".join(sorted([x.username,x.recipient])),x.body.strip()))
     return {"ok":True}
+
+@app.get("/api/chats/{u}")
+def chats(u:str):
+    with db() as c:
+        rows=c.execute("SELECT DISTINCT CASE WHEN sender=? THEN recipient ELSE sender END as partner FROM messages WHERE sender=? OR recipient=? ORDER BY id DESC",(u,u,u)).fetchall()
+        return [r["partner"] for r in rows]
+
 @app.get("/api/messages/{a}/{b}")
 def messages(a:str,b:str):
     with db() as c: rows=c.execute("SELECT sender,recipient,body,created_at FROM messages WHERE (sender=? AND recipient=?) OR (sender=? AND recipient=?) ORDER BY id LIMIT 200",(a,b,b,a)).fetchall()
@@ -112,4 +119,4 @@ def stories():
     with db() as c: rows=c.execute("SELECT username,image,caption,created_at FROM stories ORDER BY id DESC LIMIT 50").fetchall()
     return [dict(r) for r in rows]
 @app.get("/",response_class=HTMLResponse)
-def home(): return open("index.html",encoding="utf-8").read()
+def home(): return HTMLResponse(open("index.html",encoding="utf-8").read(), headers={"Cache-Control": "no-store"})
