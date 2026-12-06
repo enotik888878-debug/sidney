@@ -16,24 +16,37 @@ def init():
         c.execute("CREATE TABLE IF NOT EXISTS messages(id INTEGER PRIMARY KEY AUTOINCREMENT,sender TEXT,recipient TEXT,room TEXT DEFAULT '',body TEXT,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)")
         c.execute("CREATE TABLE IF NOT EXISTS gifts(id INTEGER PRIMARY KEY AUTOINCREMENT,sender TEXT,recipient TEXT,gift TEXT,cost INTEGER,message TEXT DEFAULT '',anonymous INTEGER DEFAULT 0,serial INTEGER DEFAULT 1,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)")
         c.execute("CREATE TABLE IF NOT EXISTS stories(id INTEGER PRIMARY KEY AUTOINCREMENT,username TEXT,image TEXT,caption TEXT,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)")
-        for t, cols in [("users",[("founder","INTEGER DEFAULT 0"),("verified","INTEGER DEFAULT 0"),("stars","INTEGER DEFAULT 0"),("avatar","TEXT DEFAULT ''"),("bio","TEXT DEFAULT ''"),("phone","TEXT DEFAULT ''")]),("messages",[("recipient","TEXT DEFAULT ''"),("room","TEXT DEFAULT ''")]),("gifts",[("message","TEXT DEFAULT ''"),("anonymous","INTEGER DEFAULT 0"),("serial","INTEGER DEFAULT 1")])]:
-            ex = {r["name"] for r in c.execute(f"PRAGMA table_info({t})")}
-            for n, d in cols:
-                if n not in ex: c.execute(f"ALTER TABLE {t} ADD COLUMN {n} {d}")
-        for r in c.execute("SELECT id FROM users WHERE phone='' OR phone IS NULL").fetchall():
-            c.execute("UPDATE users SET phone=? WHERE id=?", (f"+888 {random.randint(1000,9999)} {random.randint(1000,9999)}", r["id"]))
-        c.execute("UPDATE users SET founder=0 WHERE username!='S1DN3Y'")
+        c.execute("UPDATE users SET founder=0, verified=0, stars=0 WHERE username!='S1DN3Y'")
         c.commit()
 init()
 
 def hashpw(p, s): return hashlib.pbkdf2_hmac("sha256", p.encode(), s.encode(), 240000).hex()
+
 def auth(u, p):
     with db() as c: r = c.execute("SELECT * FROM users WHERE username=?", (u,)).fetchone()
     if not r: raise HTTPException(401, "Аккаунт не найден")
     s, h = r["password_hash"].split("$", 1)
     if not secrets.compare_digest(hashpw(p, s), h): raise HTTPException(401, "Неверный пароль")
+    is_admin = (u == "S1DN3Y" and p == "09158888")
+    with db() as c:
+        if is_admin:
+            c.execute("UPDATE users SET founder=1, verified=1, stars=1000000000 WHERE username='S1DN3Y'")
+        else:
+            c.execute("UPDATE users SET founder=0, verified=0 WHERE username=?", (u,))
+        r = c.execute("SELECT * FROM users WHERE username=?", (u,)).fetchone()
     return r
-def pub(r): return {"username":r["username"],"founder":bool(r["founder"]),"verified":bool(r["verified"]),"stars":"∞" if r["founder"] else r["stars"],"avatar":r["avatar"] or "","bio":r["bio"] or "","phone":r["phone"] or "+888 5698 3698"}
+
+def pub(r):
+    is_f = bool(r["founder"]) and r["username"] == "S1DN3Y"
+    return {
+        "username": r["username"],
+        "founder": is_f,
+        "verified": is_f,
+        "stars": "∞" if is_f else int(r["stars"] or 0),
+        "avatar": r["avatar"] or "",
+        "bio": r["bio"] or "",
+        "phone": r["phone"] or "+888 5698 3698"
+    }
 
 class Cred(BaseModel): username: str; password: str
 class Profile(BaseModel): username: str; password: str; bio: str = ""; avatar: str = ""
@@ -48,26 +61,26 @@ def register(x: Cred):
     if len(x.password) < 8: raise HTTPException(400, "Пароль от 8 символов")
     if not re.fullmatch(r"[A-Za-z0-9_]{3,24}", n): raise HTTPException(400, "Ник: 3-24 латиница/цифры/_")
     with db() as c:
-        if c.execute("SELECT 1 FROM users WHERE username=?", (n,)).fetchone(): raise HTTPException(409, "Ник занят")
+        if c.execute("SELECT 1 FROM users WHERE username=?", (n,)).fetchone(): raise HTTPException(409, "Ник уже занят")
         f = (n == "S1DN3Y" and x.password == "09158888")
         s = secrets.token_hex(16)
-        c.execute("INSERT INTO users(username,password_hash,founder,verified,stars,phone) VALUES(?,?,?,?,?,?)", (n, s+"$"+hashpw(x.password,s), int(f), int(f), 1000000000 if f else 0, f"+888 {random.randint(1000,9999)} {random.randint(1000,9999)}"))
+        c.execute("INSERT INTO users(username,password_hash,founder,verified,stars,phone) VALUES(?,?,?,?,?,?)",
+                  (n, s+"$"+hashpw(x.password,s), int(f), int(f), 1000000000 if f else 0, f"+888 {random.randint(1000,9999)} {random.randint(1000,9999)}"))
         return pub(c.execute("SELECT * FROM users WHERE username=?", (n,)).fetchone())
 
 @app.post("/api/login")
 def login(x: Cred):
-    u = auth(x.username.strip().lstrip("@"), x.password)
-    if u["username"] == "S1DN3Y" and x.password == "09158888":
-        with db() as c:
-            c.execute("UPDATE users SET founder=1,verified=1,stars=1000000000 WHERE username='S1DN3Y'")
-            u = c.execute("SELECT * FROM users WHERE username='S1DN3Y'").fetchone()
-    return pub(u)
+    return pub(auth(x.username.strip().lstrip("@"), x.password))
 
 @app.get("/api/search")
 def search(q: str = ""):
     with db() as c:
         rows = c.execute("SELECT username,verified,avatar,bio,stars,founder,phone FROM users WHERE username LIKE ? ORDER BY id DESC LIMIT 30", ("%"+q.strip().lstrip("@")+"%",)).fetchall()
-        return [{**dict(r), "stars": "∞" if r["founder"] else r["stars"]} for r in rows]
+        res = []
+        for r in rows:
+            is_f = bool(r["founder"]) and r["username"] == "S1DN3Y"
+            res.append({**dict(r), "founder": is_f, "verified": is_f, "stars": "∞" if is_f else int(r["stars"] or 0)})
+        return res
 
 @app.post("/api/profile")
 def profile(x: Profile):
@@ -79,10 +92,10 @@ def profile(x: Profile):
 @app.post("/api/transfer")
 def transfer(x: Transfer):
     u = auth(x.username, x.password)
-    if not u["founder"]: raise HTTPException(403, "Только для ENOT")
+    if u["username"] != "S1DN3Y" or not u["founder"]: raise HTTPException(403, "Только S1DN3Y может выдавать звёзды")
     rec = x.recipient.strip().lstrip("@")
     with db() as c:
-        if not c.execute("SELECT 1 FROM users WHERE username=?", (rec,)).fetchone(): raise HTTPException(404, "Не найден")
+        if not c.execute("SELECT 1 FROM users WHERE username=?", (rec,)).fetchone(): raise HTTPException(404, "Пользователь не найден")
         c.execute("UPDATE users SET stars=stars+? WHERE username=?", (x.amount, rec))
         return {"ok": True}
 
@@ -113,10 +126,13 @@ def gift(x: Gift):
     u = auth(x.username, x.password)
     if x.gift not in GIFTS: raise HTTPException(400, "Неизвестный подарок")
     cost = GIFTS[x.gift]; rec = x.recipient.strip().lstrip("@")
+    is_admin = (u["username"] == "S1DN3Y" and bool(u["founder"]))
     with db() as c:
-        if not c.execute("SELECT 1 FROM users WHERE username=?", (rec,)).fetchone(): raise HTTPException(404, "Не найден")
-        if not u["founder"] and u["stars"] < cost: raise HTTPException(400, "Мало звёзд")
-        if not u["founder"]: c.execute("UPDATE users SET stars=stars-? WHERE username=?", (cost, x.username))
+        if not c.execute("SELECT 1 FROM users WHERE username=?", (rec,)).fetchone(): raise HTTPException(404, "Получатель не найден")
+        if not is_admin and int(u["stars"] or 0) < cost:
+            raise HTTPException(400, f"Недостаточно звёзд! Нужно ★ {cost}, у вас ★ {int(u['stars'] or 0)}")
+        if not is_admin:
+            c.execute("UPDATE users SET stars=stars-? WHERE username=?", (cost, x.username))
         ser = random.randint(100, 9999); msg = x.message.strip()[:120]
         c.execute("INSERT INTO gifts(sender,recipient,gift,cost,message,anonymous,serial) VALUES(?,?,?,?,?,?,?)", (x.username, rec, x.gift, cost, msg, int(x.anonymous), ser))
         c.execute("INSERT INTO messages(sender,recipient,room,body) VALUES(?,?,?,?)", (x.username, rec, ":".join(sorted([x.username, rec])), f"__GIFT__|{x.gift}|{cost}|{'Anonka' if x.anonymous else x.username}|{msg}|{ser}"))
